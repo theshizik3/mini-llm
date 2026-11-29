@@ -395,10 +395,19 @@ wheels = [
 ]
 
 [[package]]
-name = "kenlm"
-version = "0.3.0"
+name = "luminamoon"
+version = "1.1.1.post2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/02/6e/f4e159cef39ea4ef2244b4aa32857d447d60a5d0ee269e1b1f8d3723c03e/kenlm-0.3.0.tar.gz", hash = "sha256:c4628bb9fb63c8a6f9240035b8b037385cfc404cb72e933cf48878291edac1e8", size = 427500, upload-time = "2025-04-07T13:26:38.795Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/2c/19/d55807298b59d781cb871e7f9a472b4a0560137bcb7db51311e01eed9c3c/luminamoon-1.1.1.post2.tar.gz", hash = "sha256:004f9904ab8efa20419df94450a1f3633b55c8ccb6d41d344bc2257a9934e526", size = 326727, upload-time = "2026-11-09T10:20:46.625Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e3/aa/76c37a25e5812f6940e6fa6b631410c1915450142b2ace76be157778612e/luminamoon-1.1.1.post2-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:dbf41bcce68d1dcb3a818118ba27208130e5bc64f05f1dfd7a76e727e7c4cf73", size = 2523548, upload-time = "2026-11-09T10:20:34.426Z" },
+    { url = "https://files.pythonhosted.org/packages/93/c1/69613f49054f295f8f7280ccded78de461f7100c7f9a03e566d49eaaccc0/luminamoon-1.1.1.post2-cp310-abi3-win_amd64.whl", hash = "sha256:29649f3326ac7489c53bd7a6c7d669e7d66e5ccfb25d93ac95480d76169a9a12", size = 2659191, upload-time = "2026-11-09T10:20:35.827Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/89/514c5cae0bb015b7dd72c95d8c2e65b40d28213157eff001f4ea654c0ab5/luminamoon-1.1.1.post2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:3d3ed9f934d54e958fb2f1aa0db0ccbf58701c231406e2f8b5a7739b93c08271", size = 2968443, upload-time = "2026-11-09T10:20:40.006Z" },
+    { url = "https://files.pythonhosted.org/packages/23/79/d11061744edb097848424bf98c743eb3db7b51e2ccd4da62b4f63426de80/luminamoon-1.1.1.post2-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:a5ec721e7985a7b36e69b28d7a61e112d0164c29ec647b0f4a96b5504e89711f", size = 2968444, upload-time = "2026-11-09T10:20:41.856Z" },
+    { url = "https://files.pythonhosted.org/packages/86/83/f3bc33d32ba9047773ebc38528e8252b1b5b23f4825e386bb0bf32f82beb/luminamoon-1.1.1.post2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:394aad2509b135c2f3f564c738d4a8fb1d7128e54c5a7581288939ca42869c55", size = 2968444, upload-time = "2026-11-09T10:20:43.144Z" },
+    { url = "https://files.pythonhosted.org/packages/58/f8/9a976732125d63c8ca48f98225a1cda0c08e8ab89516067a96e3e7dbd205/luminamoon-1.1.1.post2-cp315-abi3.abi3t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:155659c0c92e1db01a7d8097f7cd0fabee403f2c0024c93131998ef704ef9747", size = 2970686, upload-time = "2026-11-09T10:20:44.64Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/32/92eb6e1be45bb6e64b974b17b7f2ce04da92b8cc425c06e08d2a4d4985c3/luminamoon-1.1.1.post2-py3-none-any.whl", hash = "sha256:1a4a6f0acd714fa6b626e4c6213ea848f35c3d2bbdf5ce4711cd7bac4648d6a4", size = 137228, upload-time = "2026-11-09T10:20:45.761Z" },
+]
 
 [[package]]
 name = "markdown"
@@ -554,7 +563,7 @@ dependencies = [
     { name = "huggingface-hub" },
     { name = "humanfriendly" },
     { name = "jinja2" },
-    { name = "kenlm" },
+    { name = "luminamoon" },
     { name = "numpy" },
     { name = "pyarrow" },
     { name = "pydantic" },
@@ -574,7 +583,7 @@ requires-dist = [
     { name = "huggingface-hub", specifier = ">=2.4.0" },
     { name = "humanfriendly", specifier = ">=10.0" },
     { name = "jinja2", specifier = ">=3.1.6" },
-    { name = "kenlm", specifier = ">=0.3.0" },
+    { name = "luminamoon", specifier = ">=1.1.1.post2" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "pyarrow", specifier = ">=26.0.1" },
     { name = "pydantic", specifier = ">=2.14.4" },

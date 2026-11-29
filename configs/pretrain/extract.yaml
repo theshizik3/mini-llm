@@ -14,7 +14,7 @@ datasets:
     column: text
     ext: parquet
   - name: HuggingFaceFW/finewiki
-    limit: 285_000
+    limit: 352_000
     column: text
     ext: parquet
   - name: epfml/FineWeb2-HQ

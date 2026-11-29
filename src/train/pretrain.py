@@ -29,7 +29,7 @@ def batch_train(batch, model, device, it, optimizer):
         x, y = next(it)
 
         x = torch.tensor(x, dtype=torch.long, device=device).unsqueeze(0)
-        y = torch.tensor(y,  dtype=torch.long, device=device).unsqueeze(0)
+        y = torch.tensor(y, dtype=torch.long, device=device).unsqueeze(0)
 
         logits = model(x)
         loss = F.cross_entropy(

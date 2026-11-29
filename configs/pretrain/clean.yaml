@@ -1,4 +1,8 @@
 input_dir: ./data/extracted/pretrain
 output_dir: ./data/clean/pretrain
-min_ppl: 2150
-max_ppl: 125000
+
+min_chars: 150
+min_words: 25
+min_entropy: 3.2
+max_repetition_ratio: 0.42
+max_symbol_ratio: 0.10

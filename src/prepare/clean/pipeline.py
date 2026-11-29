@@ -1,18 +1,25 @@
 import duckdb
-import kenlm
 import pyarrow as pa
 
 from pathlib import Path
-from huggingface_hub import hf_hub_download
+from luminamoon.data import QualityFilter
 
 
-def make_perplexity_calc(model):
-    def calc_perplexity(texts):
-        ppls = []
-        for s in texts.to_pylist():
-            ppls.append(model.perplexity(s))
-        return pa.array(ppls, type=pa.float32())
-    return calc_perplexity
+def make_text_ok_fn(
+        min_chars, max_chars, min_words, min_entropy, 
+        max_repetition_ratio, max_symbol_ratio
+    ):
+    filter = QualityFilter(
+        min_chars=min_chars,
+        max_chars=max_chars,
+        min_words=min_words,
+        min_entropy=min_entropy,
+        max_repetition_ratio=max_repetition_ratio,
+        max_symbol_ratio=max_symbol_ratio,
+    )
+    def text_ok(texts):
+        return pa.array([filter.is_high_quality(s) for s in texts.to_pylist()], type=pa.bool_())
+    return text_ok
 
 def run_clean(cfg):
     con = duckdb.connect(
@@ -24,16 +31,20 @@ def run_clean(cfg):
         }
     )
     
-    model_path = hf_hub_download(repo_id="JonaWhisper/kenlm-models", filename="ru.binary")
-    model = kenlm.Model(model_path)
-    
-    calc_perplexity = make_perplexity_calc(model)
+    text_ok = make_text_ok_fn(
+        min_chars=cfg.min_chars,
+        max_chars=cfg.max_chars,
+        min_words=cfg.min_words,
+        min_entropy=cfg.min_entropy,
+        max_repetition_ratio=cfg.max_repetition_ratio,
+        max_symbol_ratio=cfg.max_symbol_ratio
+    )
     
     con.create_function(
-        "perplexity",
-        calc_perplexity,
+        "text_ok",
+        text_ok,
         parameters=[str],
-        return_type=float,
+        return_type=bool,
         type="arrow"
     )
     
@@ -42,7 +53,7 @@ def run_clean(cfg):
     with open("src/sql/clean_datasets.sql", 'r') as f:
         q = f.read()
     
-    rel = con.sql(q, params=[str(Path(cfg.input_dir) / "**/*.parquet"), cfg.min_ppl, cfg.max_ppl])
+    rel = con.sql(q, params=[str(Path(cfg.input_dir) / "**/*.parquet")])
     rel.write_parquet(
         file_name=cfg.output_dir,
         per_thread_output=True,

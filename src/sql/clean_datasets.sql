@@ -1,1 +1,1 @@
-SELECT DISTINCT ON (text) * FROM read_parquet(?) WHERE perplexity(text) BETWEEN ? AND ?
+SELECT DISTINCT ON (text) * FROM read_parquet(?) WHERE text_ok(text)
