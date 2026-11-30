@@ -16,7 +16,6 @@ class TrainConfig(BaseYAMLSettings):
     sched_steps: int
     
     device: str = "cpu"
-    dtype: str = "float32"
     compile: bool = False
     
     save_every: int = 1000

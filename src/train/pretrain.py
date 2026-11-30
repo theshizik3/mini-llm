@@ -31,11 +31,9 @@ def batch_train(batch, model, device, it, optimizer):
         x = torch.tensor(x, dtype=torch.long, device=device).unsqueeze(0)
         y = torch.tensor(y, dtype=torch.long, device=device).unsqueeze(0)
 
-        logits = model(x)
-        loss = F.cross_entropy(
-            logits.view(-1, logits.size(-1)),
-            y.view(-1),
-        )
+        with torch.autocast(device, dtype=torch.bfloat16):
+            logits = model(x)
+        loss = F.cross_entropy(logits.float().view(-1, logits.size(-1)), y.view(-1))
         loss = loss / batch
         loss.backward()
         batch_loss += loss.item()
@@ -59,7 +57,6 @@ def run_pretrain(model_cfg, train_cfg):
         heads=model_cfg.heads,
         kv_heads=model_cfg.kv_heads,
         n_layers=model_cfg.layers,
-        dtype=getattr(torch, train_cfg.dtype),
         device=train_cfg.device,
         compile_=train_cfg.compile,
         init_ckpt=train_cfg.init_ckpt

@@ -45,8 +45,9 @@ def step_train(model, device, it, optimizer):
     x = x.to(device)
     y = y.to(device)
     
-    logits = model(x)
-    loss = F.cross_entropy(logits.view(-1, logits.size(-1)), y.view(-1), ignore_index=-100)
+    with torch.autocast(device, dtype=torch.bfloat16):
+        logits = model(x)
+    loss = F.cross_entropy(logits.float().view(-1, logits.size(-1)), y.view(-1), ignore_index=-100)
     loss.backward()
     
     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -69,7 +70,6 @@ def run_sft(model_cfg, train_cfg):
         heads=model_cfg.heads,
         kv_heads=model_cfg.kv_heads,
         n_layers=model_cfg.layers,
-        dtype=getattr(torch, train_cfg.dtype),
         device=train_cfg.device,
         compile_=train_cfg.compile,
         init_ckpt=train_cfg.init_ckpt

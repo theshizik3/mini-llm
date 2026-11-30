@@ -7,7 +7,6 @@ warmup_steps: 500
 sched_steps: 350_000
 
 device: cuda
-dtype: float32
 compile: true
 
 save_every: 10_000

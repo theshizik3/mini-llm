@@ -6,7 +6,7 @@ import torch
 def build_model(
         vocab, hidden_layer, intermediate_size, 
         context, heads, kv_heads, n_layers, 
-        dtype, device, compile_, init_ckpt = ""
+        device, compile_, init_ckpt = ""
     ):
     model = LLM(
         vocab_size=vocab, 
@@ -17,7 +17,6 @@ def build_model(
         n_kv_heads=kv_heads,
         n_layers=n_layers
     )
-    model.to(dtype=dtype)
     model.to(device=device)
     model.train()
     
