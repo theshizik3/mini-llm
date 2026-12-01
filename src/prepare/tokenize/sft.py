@@ -11,7 +11,7 @@ FEATURES = Features({
 
 def run_tokenize_sft(cfg):    
     tokenizer = AutoTokenizer.from_pretrained(cfg.tokenizer)
-    rel = duckdb.sql("SELECT conversation FROM read_parquet(?)", params=[cfg.input_dir+"/**/*.parquet"])
+    rel = duckdb.sql("SELECT text FROM read_parquet(?)", params=[cfg.input_dir+"/**/*.parquet"])
     
     convs = []
 
