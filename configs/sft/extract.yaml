@@ -1,3 +1,6 @@
 input_dir: ./data/raw/sft
 output_dir: ./data/clean/sft
 datasets: 
+  - name: ZeroAgency/ru-big-russian-dataset
+    limit: 10_000
+    column: conversation
