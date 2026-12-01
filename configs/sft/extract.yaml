@@ -4,3 +4,4 @@ datasets:
   - name: ZeroAgency/ru-big-russian-dataset
     limit: 10_000
     column: conversation
+    ext: parquet
