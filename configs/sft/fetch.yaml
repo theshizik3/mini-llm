@@ -2,4 +2,4 @@ output_dir: ./data/raw/sft
 datasets:
   - name: ZeroAgency/ru-big-russian-dataset
     pat: "data/*.parquet"
-    files: 1
+    n_files: 1
