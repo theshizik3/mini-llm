@@ -9,7 +9,7 @@ sched_steps: 2_000
 device: cuda
 compile: true
 
-save_every: 1000
+save_every: 100
 
 logs_dir: ./artifacts/logs/sft
 dataset_dir: ./data/bin/sft
