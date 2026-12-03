@@ -7,6 +7,7 @@ from pathlib import Path
 from datasets import load_from_disk
 from torch.utils.data import DataLoader
 from torch.utils.tensorboard import SummaryWriter
+from itertools import islice
 
 from src.model import build_model
 
@@ -102,22 +103,37 @@ def run_sft(model_cfg, train_cfg):
         )
     )
 
+    val_data = [(x.to(train_cfg.device), y.to(train_cfg.device)) for x, y in islice(loader, train_cfg.val_batches)]
+
     step = 0
 
     while True:
         sched.step()
 
         try:
-            loss = step_train(model, train_cfg.device, loader, optimizer)
+            train_loss = step_train(model, train_cfg.device, loader, optimizer)
         except StopIteration:
             torch.save(model.state_dict(), ckpts_path / f"step_{step}.pt")
             print(f"completed at step: {step}")
             break
-
-        writer.add_scalar("Loss/train", loss, step)
-        writer.add_scalar("Metrics/lr", sched.get_last_lr()[0], step)
         
         step += 1
+        
+        writer.add_scalar("Loss/train", train_loss, step)
+        writer.add_scalar("Metrics/lr", sched.get_last_lr()[0], step)
+        
+        if step % train_cfg.val_every == 0:
+            model.eval()
+            val_loss = 0.0
+            with torch.inference_mode():
+                for x, y in val_data:
+                    with torch.autocast(train_cfg.device, dtype=torch.bfloat16):
+                        logits = model(x)
+                    val_batch_loss = F.cross_entropy(logits.float().view(-1, logits.size(-1)), y.view(-1), ignore_index=-100)
+                    val_batch_loss = val_batch_loss / train_cfg.val_batches
+                    val_loss += val_batch_loss.item()
+            writer.add_scalar("Loss/val", val_loss, step)
+            model.train()
 
         if step % train_cfg.save_every == 0:
             torch.save(model.state_dict(), ckpts_path / f"step_{step}.pt")

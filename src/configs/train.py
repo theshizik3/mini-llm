@@ -8,6 +8,7 @@ class TrainConfig(BaseYAMLSettings):
         extra="ignore"
     )
     batch_size: int
+    val_batches: int
     
     lr: float
     min_lr_rate: float
@@ -18,7 +19,8 @@ class TrainConfig(BaseYAMLSettings):
     device: str = "cpu"
     compile: bool = False
     
-    save_every: int = 1000
+    val_every: int = 1000
+    save_every: int = 10000
     
     logs_dir: str = "./logs"
     dataset_dir: str

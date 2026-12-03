@@ -1,4 +1,5 @@
 batch_size: 8
+val_batches: 128
 
 lr: 3e-4
 min_lr_rate: 0.1
@@ -9,6 +10,7 @@ sched_steps: 350_000
 device: cuda
 compile: true
 
+val_every: 1_000
 save_every: 10_000
 
 logs_dir: ./artifacts/logs/pretrain

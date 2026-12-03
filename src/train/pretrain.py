@@ -74,13 +74,23 @@ def run_pretrain(model_cfg, train_cfg):
 
     data_iter = iter(dataset_iterator(train_cfg.dataset_dir, model_cfg.context))
 
+    val_data = []
+    
+    for _ in range(train_cfg.val_batches * train_cfg.batch_size):
+        x, y = next(data_iter)
+
+        x = torch.tensor(x, dtype=torch.long, device=train_cfg.device).unsqueeze(0)
+        y = torch.tensor(y, dtype=torch.long, device=train_cfg.device).unsqueeze(0)
+        
+        val_data.append((x, y))
+
     step = 0
 
     while True:
         sched.step()
 
         try:
-            loss = batch_train(
+            train_loss = batch_train(
                 batch=train_cfg.batch_size,
                 model=model,
                 device=train_cfg.device,
@@ -92,11 +102,24 @@ def run_pretrain(model_cfg, train_cfg):
             print(f"completed at step: {step}")
             break
 
-        writer.add_scalar("Loss/train", loss, step)
-        writer.add_scalar("PPL/train", math.exp(loss), step)
-        writer.add_scalar("Metrics/lr", sched.get_last_lr()[0], step)
-
         step += 1
+
+        writer.add_scalar("Loss/train", train_loss, step)
+        writer.add_scalar("PPL/train", math.exp(train_loss), step)
+        writer.add_scalar("Metrics/lr", sched.get_last_lr()[0], step)
+        
+        if step % train_cfg.val_every == 0:
+            model.eval()
+            val_loss = 0.0
+            with torch.inference_mode():
+                for x, y in val_data:
+                    with torch.autocast(train_cfg.device, dtype=torch.bfloat16):
+                        logits = model(x)
+                    val_batch_loss = F.cross_entropy(logits.float().view(-1, logits.size(-1)), y.view(-1), ignore_index=-100)
+                    val_loss += val_batch_loss.item()
+            val_loss /= train_cfg.batch_size * train_cfg.val_batches
+            writer.add_scalar("Loss/val", val_loss, step)
+            model.train()
 
         if step % train_cfg.save_every == 0:
             torch.save(model.state_dict(), ckpts_path / f"step_{step}.pt")
