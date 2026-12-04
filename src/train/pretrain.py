@@ -6,41 +6,40 @@ import math
 from pathlib import Path
 from torch.optim.lr_scheduler import LambdaLR
 from torch.utils.tensorboard import SummaryWriter
+from itertools import islice
 
 from src.model import build_model
 
 
-def dataset_iterator(path, context):
-    path = Path(path)
-    dataset = wds.WebDataset(map(str, path.rglob("*.tar")), shardshuffle=True).shuffle(400_000).decode()
+def collate(source, batch_size, seq_len):
+    buf = []
+    batch_len = batch_size * seq_len
+    for sample in source:
+        buf.extend(sample["ids.npy"].tolist())
+        while len(buf) > batch_len:
+            x = torch.tensor(buf[:batch_len], dtype=torch.long).reshape(batch_size, seq_len)
+            y = torch.tensor(buf[1:batch_len + 1], dtype=torch.long).reshape(batch_size, seq_len)
+            del buf[:batch_len]
+            yield x, y
 
-    arr = []
-    
-    for sample in dataset:
-        arr.extend(sample["ids.npy"].tolist())
-        while len(arr) > context:
-            yield arr[:context], arr[1:context + 1]
-            del arr[:context]
-
-def batch_train(batch, model, device, it, optimizer):
+def batch_train(model, device, it, optimizer):
     optimizer.zero_grad(set_to_none=True)
-    batch_loss = 0.0
-    for _ in range(batch):
-        x, y = next(it)
 
-        x = torch.tensor(x, dtype=torch.long, device=device).unsqueeze(0)
-        y = torch.tensor(y, dtype=torch.long, device=device).unsqueeze(0)
+    x, y = next(it)
 
-        with torch.autocast(device, dtype=torch.bfloat16):
-            logits = model(x)
-        loss = F.cross_entropy(logits.float().view(-1, logits.size(-1)), y.view(-1))
-        loss = loss / batch
-        loss.backward()
-        batch_loss += loss.item()
+    x = x.to(device)
+    y = y.to(device)
+
+    with torch.autocast(device, dtype=torch.bfloat16):
+        logits = model(x)
+        
+    loss = F.cross_entropy(logits.float().view(-1, logits.size(-1)), y.view(-1))
+    loss.backward()
 
     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
     optimizer.step()
-    return batch_loss
+    
+    return loss.item()
 
 def run_pretrain(model_cfg, train_cfg):    
     ckpts_path = Path(train_cfg.checkpoints_dir)
@@ -48,6 +47,8 @@ def run_pretrain(model_cfg, train_cfg):
     
     logs_dir = Path(train_cfg.logs_dir)
     logs_dir.mkdir(parents=True, exist_ok=True)
+    
+    dataset_dir = Path(train_cfg.dataset_dir)
 
     model = build_model(
         vocab=model_cfg.vocab_size,
@@ -72,17 +73,18 @@ def run_pretrain(model_cfg, train_cfg):
         else train_cfg.min_lr_rate + 0.5 * (1 - train_cfg.min_lr_rate) * (1 + math.cos(math.pi * min((step - w) / (t - w), 1)))
     ))
 
-    data_iter = iter(dataset_iterator(train_cfg.dataset_dir, model_cfg.context))
-
-    val_data = []
+    dataset = iter(
+        wds.WebDataset(
+            map(str, dataset_dir.rglob("*.tar")), 
+            shardshuffle=True
+        )
+        .shuffle(400_000)
+        .decode()
+        .then(collate, train_cfg.batch_size, model_cfg.context)
+    )
     
-    for _ in range(train_cfg.val_batches * train_cfg.batch_size):
-        x, y = next(data_iter)
 
-        x = torch.tensor(x, dtype=torch.long, device=train_cfg.device).unsqueeze(0)
-        y = torch.tensor(y, dtype=torch.long, device=train_cfg.device).unsqueeze(0)
-        
-        val_data.append((x, y))
+    val_data = [(x.to(train_cfg.device), y.to(train_cfg.device)) for x, y in islice(dataset, train_cfg.val_batches)]
 
     step = 0
 
@@ -91,10 +93,9 @@ def run_pretrain(model_cfg, train_cfg):
 
         try:
             train_loss = batch_train(
-                batch=train_cfg.batch_size,
                 model=model,
                 device=train_cfg.device,
-                it=data_iter,
+                it=dataset,
                 optimizer=optimizer
             )
         except StopIteration:
@@ -116,8 +117,8 @@ def run_pretrain(model_cfg, train_cfg):
                     with torch.autocast(train_cfg.device, dtype=torch.bfloat16):
                         logits = model(x)
                     val_batch_loss = F.cross_entropy(logits.float().view(-1, logits.size(-1)), y.view(-1), ignore_index=-100)
+                    val_batch_loss = val_batch_loss / train_cfg.val_batches
                     val_loss += val_batch_loss.item()
-            val_loss /= train_cfg.batch_size * train_cfg.val_batches
             writer.add_scalar("Loss/val", val_loss, step)
             model.train()
 
