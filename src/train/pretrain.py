@@ -22,7 +22,7 @@ def collate(source, batch_size, seq_len):
             del buf[:batch_len]
             yield x, y
 
-def batch_train(model, device, it, optimizer):
+def step(model, device, it, optimizer):
     optimizer.zero_grad(set_to_none=True)
 
     x, y = next(it)
@@ -92,7 +92,7 @@ def run_pretrain(model_cfg, train_cfg):
         sched.step()
 
         try:
-            train_loss = batch_train(
+            train_loss = step(
                 model=model,
                 device=train_cfg.device,
                 it=dataset,

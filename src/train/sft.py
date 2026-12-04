@@ -38,7 +38,7 @@ def make_collate_fn(pad_id, eot_id, seq_len):
 
     return collate
 
-def step_train(model, device, it, optimizer):
+def step(model, device, it, optimizer):
     optimizer.zero_grad(set_to_none=True)
 
     x, y = next(it)
@@ -111,7 +111,7 @@ def run_sft(model_cfg, train_cfg):
         sched.step()
 
         try:
-            train_loss = step_train(model, train_cfg.device, loader, optimizer)
+            train_loss = step(model, train_cfg.device, loader, optimizer)
         except StopIteration:
             torch.save(model.state_dict(), ckpts_path / f"step_{step}.pt")
             print(f"completed at step: {step}")
