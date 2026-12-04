@@ -41,7 +41,7 @@ module-root = ""
 fetch = "scripts.fetch:main"
 extract = "scripts.extract:main"
 clean = "scripts.clean:main"
-tokenize = "scripts.tokenize_:main"
+tokenize = "scripts.tokenize:main"
 train_tokenizer = "scripts.train_tokenizer:main"
 train = "scripts.train:main"
 
