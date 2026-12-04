@@ -26,7 +26,6 @@ class TrainConfig(BaseYAMLSettings):
     dataset_dir: str
     checkpoints_dir: str = "./checkpoints"
     
-    init_ckpt: str = ""
+    tokenizer: str | None = None
     
-    eot_id: int | None = None
-    pad_id: int | None = None
+    init_ckpt: str = ""

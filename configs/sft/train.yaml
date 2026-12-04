@@ -17,7 +17,6 @@ logs_dir: ./artifacts/logs/sft
 dataset_dir: ./data/bin/sft
 checkpoints_dir: ./artifacts/checkpoints/sft
 
-init_ckpt: ./path/to/checkpoint
+tokenizer: ./artifacts/tokenizer
 
-eot_id: eot_id
-pad_id: pad_id
+init_ckpt: ./path/to/checkpoint

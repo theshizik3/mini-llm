@@ -6,9 +6,11 @@ from torch.optim.lr_scheduler import LambdaLR
 from pathlib import Path
 from datasets import load_from_disk
 from torch.utils.data import DataLoader
+from transformers import AutoTokenizer
 from torch.utils.tensorboard import SummaryWriter
 from itertools import islice
 
+from src.tokenizer import IM_END_TOKEN
 from src.model import build_model
 
 
@@ -77,6 +79,11 @@ def run_sft(model_cfg, train_cfg):
     )
 
     writer = SummaryWriter(log_dir=str(logs_dir))
+    
+    tokenizer = AutoTokenizer.from_pretrained(train_cfg.tokenizer)
+    
+    pad_id = tokenizer.pad_token_id
+    eot_id = tokenizer.convert_tokens_to_ids(IM_END_TOKEN)
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=train_cfg.lr)
     
@@ -96,9 +103,9 @@ def run_sft(model_cfg, train_cfg):
             shuffle=True, 
             num_workers=4, 
             collate_fn=make_collate_fn(
-                train_cfg.pad_id, 
-                train_cfg.eot_id, 
-                model_cfg.context
+                pad_id=pad_id, 
+                eot_id=eot_id, 
+                seq_len=model_cfg.context
             )
         )
     )

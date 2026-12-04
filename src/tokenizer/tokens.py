@@ -17,9 +17,12 @@ PAD_TOKEN = "<|padding|>"
 EOS_TOKEN = "<|endoftext|>"
 BOS_TOKEN = "<|beginoftext|>"
 
+IM_START_TOKEN = "<|im_start|>"
+IM_END_TOKEN = "<|im_end|>"
+
 ADDITIONAL_SPECIAL_TOKENS = [
-    "<|im_start|>",
-    "<|im_end|>",
+    IM_START_TOKEN,
+    IM_END_TOKEN
 ]
 
 SPECIAL_TOKENS = [UNK_TOKEN, PAD_TOKEN, BOS_TOKEN, EOS_TOKEN] + ADDITIONAL_SPECIAL_TOKENS
