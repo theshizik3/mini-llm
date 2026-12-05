@@ -7,7 +7,7 @@ class LLM(nn.Module):
         super().__init__()
         self.embed = nn.Embedding(vocab_size, d_model)
         self.blocks = nn.ModuleList([Block(d_model, intermediate_size, n_heads, n_kv_heads, seq_len) for _ in range(n_layers)])
-        self.norm = nn.RMSNorm(d_model)
+        self.norm = nn.RMSNorm(d_model, eps=1e-6)
         self.head = nn.Linear(d_model, vocab_size, bias=False)
         self.head.weight = self.embed.weight
         self.embed.weight.data.mul_(0.02)
