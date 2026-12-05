@@ -5,6 +5,7 @@ from humanfriendly import parse_size
 import webdataset as wds
 import numpy as np
 import duckdb
+import json
 
 
 def run_tokenize_pretrain(cfg):
@@ -17,7 +18,8 @@ def run_tokenize_pretrain(cfg):
     bos = tokenizer.bos_token_id
     
     rel = duckdb.sql("SELECT text, src FROM read_parquet(?)", params=[cfg.input_dir+"/**/*.parquet"])
-    sample_idx = 0
+    samples = 0 
+    tokens = 0
     
     with wds.ShardWriter(str(output_path / "train_%d.tar"), maxsize=parse_size(cfg.shard_size, binary=True)) as sink:
         for batch in rel.fetch_record_batch(50_000):
@@ -34,8 +36,12 @@ def run_tokenize_pretrain(cfg):
                 ids = [bos] + ids + [eos]
                 arr = np.asarray(ids, dtype=np.int32)
                 sink.write({
-                    "__key__": f"sample_{sample_idx:09d}",
+                    "__key__": f"sample_{samples:09d}",
                     "ids.npy": arr,
                     "src.txt": src,
                 })
-                sample_idx += 1
+                samples += 1
+                tokens += len(arr)
+                
+    with open(output_path / "stats.json", 'w') as f:
+        json.dump({"tokens": tokens, "samples": samples}, f)
