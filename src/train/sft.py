@@ -34,10 +34,9 @@ def make_collate_fn(pad_id, seq_len):
             seqs.append(ids)
             labs.append(lab)
 
-        L = max(len(s) for s in seqs)
         B = len(seqs)
-        x = torch.full((B, L), pad_id, dtype=torch.long)
-        y = torch.full((B, L), -100, dtype=torch.long)
+        x = torch.full((B, seq_len + 1), pad_id, dtype=torch.long)
+        y = torch.full((B, seq_len + 1), -100, dtype=torch.long)
         for i, (s, l) in enumerate(zip(seqs, labs)):
             x[i, :len(s)] = torch.tensor(s)
             y[i, :len(s)] = torch.tensor(l)
