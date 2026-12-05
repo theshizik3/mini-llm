@@ -6,9 +6,6 @@ val_batches: 16
 lr: 1e-5
 min_lr_rate: 0.1
 
-warmup_steps: 50
-sched_steps: 2_000
-
 device: cuda
 compile: true
 
@@ -20,5 +17,3 @@ dataset_dir: ./data/bin/sft
 checkpoints_dir: ./artifacts/checkpoints/sft
 
 tokenizer: ./artifacts/tokenizer
-
-init_ckpt: ./path/to/checkpoint

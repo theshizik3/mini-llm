@@ -6,9 +6,6 @@ val_batches: 128
 lr: 3e-4
 min_lr_rate: 0.1
 
-warmup_steps: 500
-sched_steps: 350_000
-
 device: cuda
 compile: true
 

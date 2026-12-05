@@ -1,16 +1,22 @@
 import torch
-import torch.nn.functional as F
 import webdataset as wds
 import math
-import random
-import numpy as np
+import json
 
 from pathlib import Path
 from torch.optim.lr_scheduler import LambdaLR
 from torch.utils.tensorboard import SummaryWriter
 from itertools import islice
 
-from src.model import build_model
+from src.model import LLM
+from src.train.common import (
+    make_lambdalr_fn, 
+    train_step, 
+    set_seed, 
+    validate,
+    save_ckpt,
+    load_ckpt
+)
 
 
 def make_collate_fn(batch_size, seq_len):
@@ -26,30 +32,8 @@ def make_collate_fn(batch_size, seq_len):
                 yield x, y
     return collate
 
-def step(model, device, it, optimizer):
-    optimizer.zero_grad(set_to_none=True)
-
-    x, y = next(it)
-
-    x = x.to(device)
-    y = y.to(device)
-
-    with torch.autocast(device, dtype=torch.bfloat16):
-        logits = model(x)
-        
-    loss = F.cross_entropy(logits.float().view(-1, logits.size(-1)), y.view(-1))
-    loss.backward()
-
-    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-    optimizer.step()
-    
-    return loss.item()
-
-def run_pretrain(model_cfg, train_cfg):
-    random.seed(train_cfg.seed)
-    np.random.seed(train_cfg.seed)
-    torch.manual_seed(train_cfg.seed)
-    torch.cuda.manual_seed_all(train_cfg.seed)
+def run_pretrain(model_cfg, train_cfg, resume_ckpt=""):    
+    set_seed(train_cfg.seed)
     
     ckpts_path = Path(train_cfg.checkpoints_dir)
     ckpts_path.mkdir(parents=True, exist_ok=True)
@@ -59,28 +43,35 @@ def run_pretrain(model_cfg, train_cfg):
     
     dataset_dir = Path(train_cfg.dataset_dir)
 
-    model = build_model(
-        vocab=model_cfg.vocab_size,
-        hidden_layer=model_cfg.hidden_layer,
+    model = LLM(
+        vocab_size=model_cfg.vocab_size,
+        d_model=model_cfg.hidden_layer,
         intermediate_size=model_cfg.intermediate_size,
-        context=model_cfg.context,
-        heads=model_cfg.heads,
-        kv_heads=model_cfg.kv_heads,
-        n_layers=model_cfg.layers,
-        device=train_cfg.device,
-        compile_=train_cfg.compile,
-        init_ckpt=train_cfg.init_ckpt
+        seq_len=model_cfg.context,
+        n_heads=model_cfg.heads,
+        n_kv_heads=model_cfg.kv_heads,
+        n_layers=model_cfg.layers
     )
-    
-    writer = SummaryWriter(log_dir=str(logs_dir))
+    model.to(train_cfg.device)
     
     optimizer = torch.optim.AdamW(model.parameters(), lr=train_cfg.lr)
-    w = train_cfg.warmup_steps
-    t = train_cfg.sched_steps
-    sched = LambdaLR(optimizer, lambda step: (
-        step / w if step < w
-        else train_cfg.min_lr_rate + 0.5 * (1 - train_cfg.min_lr_rate) * (1 + math.cos(math.pi * min((step - w) / (t - w), 1)))
-    ))
+
+    with open(dataset_dir / "stats.json" , 'r') as f:
+        ds_stats = json.load(f)
+    steps = (ds_stats["tokens"] - 1) // (train_cfg.batch_size * model_cfg.context) - train_cfg.val_batches
+    sched = LambdaLR(optimizer, make_lambdalr_fn(train_cfg.min_lr_rate, steps//100, steps))
+
+    if resume_ckpt:
+        ckpt = load_ckpt(resume_ckpt, train_cfg.device, model, optimizer, sched)
+        step = ckpt["step"]
+        assert ckpt["seed"] == train_cfg.seed
+    else:
+        step = 0
+    
+    if train_cfg.compile:
+        model = torch.compile(model)
+    
+    writer = SummaryWriter(log_dir=str(logs_dir))
 
     urls = sorted(map(str, dataset_dir.rglob("*.tar")))
     dataset = iter(
@@ -99,24 +90,16 @@ def run_pretrain(model_cfg, train_cfg):
         )
     )
 
-    val_data = [(x.to(train_cfg.device), y.to(train_cfg.device)) for x, y in islice(dataset, train_cfg.val_batches)]
+    val_samples = [(x.to(train_cfg.device), y.to(train_cfg.device)) 
+                    for x, y in islice(dataset, train_cfg.val_batches)]
 
-    step = 0
-
-    while True:
+    for _ in range(step): next(dataset)
+    
+    model.train()
+    for _ in range(step, steps):
         sched.step()
 
-        try:
-            train_loss = step(
-                model=model,
-                device=train_cfg.device,
-                it=dataset,
-                optimizer=optimizer
-            )
-        except StopIteration:
-            torch.save(model.state_dict(), ckpts_path / f"step_{step}.pt")
-            print(f"completed at step: {step}")
-            break
+        train_loss = train_step(model, train_cfg.device, dataset, optimizer)
 
         step += 1
 
@@ -125,20 +108,15 @@ def run_pretrain(model_cfg, train_cfg):
         writer.add_scalar("Metrics/lr", sched.get_last_lr()[0], step)
         
         if step % train_cfg.val_every == 0:
-            model.eval()
-            val_loss = 0.0
-            with torch.inference_mode():
-                for x, y in val_data:
-                    with torch.autocast(train_cfg.device, dtype=torch.bfloat16):
-                        logits = model(x)
-                    val_batch_loss = F.cross_entropy(logits.float().view(-1, logits.size(-1)), y.view(-1), ignore_index=-100)
-                    val_batch_loss = val_batch_loss / train_cfg.val_batches
-                    val_loss += val_batch_loss.item()
-            writer.add_scalar("Loss/val", val_loss, step)
+            val_loss = validate(model, val_samples, train_cfg.device)
             model.train()
+            writer.add_scalar("Loss/val", val_loss, step)
 
         if step % train_cfg.save_every == 0:
-            torch.save(model.state_dict(), ckpts_path / f"step_{step}.pt")
+            save_ckpt(ckpts_path / f"step_{step}.pt", model, optimizer, sched, step, train_cfg.seed)
             print(f"saved checkpoint: step_{step}.pt")
+            
+    save_ckpt(ckpts_path / f"step_{step}.pt", model, optimizer, sched, step, train_cfg.seed)
+    print(f"completed at step: {step}")
 
     writer.close()

@@ -14,8 +14,12 @@ def main():
     
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    subparsers.add_parser("sft")
-    subparsers.add_parser("pretrain")
+    sft_parser = subparsers.add_parser("sft")
+    sft_parser.add_argument("--init-ckpt", default="")
+    sft_parser.add_argument("--resume", default="")
+    
+    pretrain_parser = subparsers.add_parser("pretrain")
+    pretrain_parser.add_argument("--resume", default="")
 
     args = parser.parse_args()
 
@@ -24,10 +28,10 @@ def main():
     match args.command:
         case "sft":
             train_cfg = TrainConfig.from_yaml("configs/sft/train.yaml")
-            run_sft(model_cfg, train_cfg)
+            run_sft(model_cfg, train_cfg, args.resume, args.init_ckpt)
         case "pretrain":
             train_cfg = TrainConfig.from_yaml("configs/pretrain/train.yaml")
-            run_pretrain(model_cfg, train_cfg)
+            run_pretrain(model_cfg, train_cfg, args.resume)
 
 if __name__ == "__main__":
     main()

@@ -15,9 +15,6 @@ class TrainConfig(BaseYAMLSettings):
     lr: float
     min_lr_rate: float
     
-    warmup_steps: int
-    sched_steps: int
-    
     device: str = "cpu"
     compile: bool = False
     
@@ -29,5 +26,3 @@ class TrainConfig(BaseYAMLSettings):
     checkpoints_dir: str = "./checkpoints"
     
     tokenizer: str | None = None
-    
-    init_ckpt: str = ""
