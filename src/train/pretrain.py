@@ -11,16 +11,18 @@ from itertools import islice
 from src.model import build_model
 
 
-def collate(source, batch_size, seq_len):
-    buf = []
-    batch_len = batch_size * seq_len
-    for sample in source:
-        buf.extend(sample["ids.npy"].tolist())
-        while len(buf) > batch_len:
-            x = torch.tensor(buf[:batch_len], dtype=torch.long).reshape(batch_size, seq_len)
-            y = torch.tensor(buf[1:batch_len + 1], dtype=torch.long).reshape(batch_size, seq_len)
-            del buf[:batch_len]
-            yield x, y
+def make_collate_fn(batch_size, seq_len):
+    def collate(source):
+        buf = []
+        batch_len = batch_size * seq_len
+        for sample in source:
+            buf.extend(sample["ids.npy"].tolist())
+            while len(buf) > batch_len:
+                x = torch.tensor(buf[:batch_len], dtype=torch.long).reshape(batch_size, seq_len)
+                y = torch.tensor(buf[1:batch_len + 1], dtype=torch.long).reshape(batch_size, seq_len)
+                del buf[:batch_len]
+                yield x, y
+    return collate
 
 def step(model, device, it, optimizer):
     optimizer.zero_grad(set_to_none=True)
@@ -80,7 +82,12 @@ def run_pretrain(model_cfg, train_cfg):
         )
         .shuffle(400_000)
         .decode()
-        .then(collate, train_cfg.batch_size, model_cfg.context)
+        .compose(
+            make_collate_fn(
+                train_cfg.batch_size, 
+                model_cfg.context
+            )
+        )
     )
     
 
