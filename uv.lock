@@ -583,7 +583,7 @@ requires-dist = [
     { name = "huggingface-hub", specifier = ">=2.4.0" },
     { name = "humanfriendly", specifier = ">=10.0" },
     { name = "jinja2", specifier = ">=3.1.6" },
-    { name = "luminamoon", specifier = ">=1.1.1.post2" },
+    { name = "luminamoon", specifier = "==1.1.1.post2" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "pyarrow", specifier = ">=26.0.1" },
     { name = "pydantic", specifier = ">=2.14.4" },
