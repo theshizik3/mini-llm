@@ -7,6 +7,8 @@ class TrainConfig(BaseYAMLSettings):
         yaml_file_encoding="utf-8",
         extra="ignore"
     )
+    seed: int
+    
     batch_size: int
     val_batches: int
     

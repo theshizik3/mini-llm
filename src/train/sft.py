@@ -1,6 +1,8 @@
 import math
 import torch
 import torch.nn.functional as F
+import random
+import numpy as np
 
 from torch.optim.lr_scheduler import LambdaLR
 from pathlib import Path
@@ -59,6 +61,11 @@ def step(model, device, it, optimizer):
     return loss.item()
 
 def run_sft(model_cfg, train_cfg):
+    random.seed(train_cfg.seed)
+    np.random.seed(train_cfg.seed)
+    torch.manual_seed(train_cfg.seed)
+    torch.cuda.manual_seed_all(train_cfg.seed)
+    
     ckpts_path = Path(train_cfg.checkpoints_dir)
     ckpts_path.mkdir(parents=True, exist_ok=True)
     
@@ -106,7 +113,8 @@ def run_sft(model_cfg, train_cfg):
                 pad_id=pad_id, 
                 eot_id=eot_id, 
                 seq_len=model_cfg.context
-            )
+            ),
+            generator=torch.Generator().manual_seed(train_cfg.seed)
         )
     )
 

@@ -2,6 +2,8 @@ import torch
 import torch.nn.functional as F
 import webdataset as wds
 import math
+import random
+import numpy as np
 
 from pathlib import Path
 from torch.optim.lr_scheduler import LambdaLR
@@ -43,7 +45,12 @@ def step(model, device, it, optimizer):
     
     return loss.item()
 
-def run_pretrain(model_cfg, train_cfg):    
+def run_pretrain(model_cfg, train_cfg):
+    random.seed(train_cfg.seed)
+    np.random.seed(train_cfg.seed)
+    torch.manual_seed(train_cfg.seed)
+    torch.cuda.manual_seed_all(train_cfg.seed)
+    
     ckpts_path = Path(train_cfg.checkpoints_dir)
     ckpts_path.mkdir(parents=True, exist_ok=True)
     
@@ -75,12 +82,14 @@ def run_pretrain(model_cfg, train_cfg):
         else train_cfg.min_lr_rate + 0.5 * (1 - train_cfg.min_lr_rate) * (1 + math.cos(math.pi * min((step - w) / (t - w), 1)))
     ))
 
+    urls = sorted(map(str, dataset_dir.rglob("*.tar")))
     dataset = iter(
         wds.WebDataset(
-            map(str, dataset_dir.rglob("*.tar")), 
-            shardshuffle=True
+            urls=urls, 
+            shardshuffle=len(urls),
+            seed=train_cfg.seed
         )
-        .shuffle(400_000)
+        .shuffle(400_000, seed=train_cfg.seed)
         .decode()
         .compose(
             make_collate_fn(
@@ -89,7 +98,6 @@ def run_pretrain(model_cfg, train_cfg):
             )
         )
     )
-    
 
     val_data = [(x.to(train_cfg.device), y.to(train_cfg.device)) for x, y in islice(dataset, train_cfg.val_batches)]
 
