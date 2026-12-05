@@ -10,7 +10,6 @@ from torch.utils.tensorboard import SummaryWriter
 from itertools import islice
 
 from src.model import LLM
-from src.tokenizer import IM_END_TOKEN
 from src.train.common import (
     make_lambdalr_fn, 
     train_step, 
@@ -21,15 +20,15 @@ from src.train.common import (
 )
 
 
-def make_collate_fn(pad_id, eot_id, seq_len):
+def make_collate_fn(pad_id, seq_len):
     def collate(batch):
         seqs, labs = [], []
         for ex in batch:
             ids = ex["input_ids"]
             m = ex["assistant_mask"]
             if len(ids) > seq_len + 1:
-                ids = ids[-seq_len:] + [eot_id]
-                m = m[-seq_len:] + [True]
+                ids = ids[-seq_len - 1:]
+                m = m[-seq_len - 1:]
             lab = [t if keep else -100 for t, keep in zip(ids, m)]
 
             seqs.append(ids)
@@ -96,7 +95,6 @@ def run_sft(model_cfg, train_cfg, resume_ckpt="", init_ckpt=""):
     tokenizer = AutoTokenizer.from_pretrained(train_cfg.tokenizer)
     
     pad_id = tokenizer.pad_token_id
-    eot_id = tokenizer.convert_tokens_to_ids(IM_END_TOKEN)
     
     ds = load_from_disk(train_cfg.dataset_dir)
     loader = iter(
@@ -106,8 +104,7 @@ def run_sft(model_cfg, train_cfg, resume_ckpt="", init_ckpt=""):
             shuffle=True,
             num_workers=4, 
             collate_fn=make_collate_fn(
-                pad_id=pad_id, 
-                eot_id=eot_id, 
+                pad_id=pad_id,
                 seq_len=model_cfg.context
             ),
             generator=torch.Generator().manual_seed(train_cfg.seed)

@@ -16,6 +16,9 @@ FEATURES = Features({
 def iter_samples(input_dir, tokenizer):
     rel = duckdb.sql("SELECT text, src FROM read_parquet(?)", params=[input_dir+"/**/*.parquet"])
     
+    eos = tokenizer.eos_token_id
+    bos = tokenizer.bos_token_id
+    
     for batch in rel.fetch_record_batch(10_000):
         for conv, src in zip(batch.column("text").to_pylist(), batch.column("src").to_pylist()):
             messages = [{"role": m["role"], "content": m["content"]} for m in conv]
@@ -26,6 +29,8 @@ def iter_samples(input_dir, tokenizer):
                 return_assistant_tokens_mask=True,
                 add_generation_prompt=False,
             )
+            enc["input_ids"] = [bos] + enc["input_ids"] + [eos]
+            enc["assistant_masks"] = [True] + enc["assistant_masks"] + [True]
             yield {
                 "input_ids": enc["input_ids"],
                 "assistant_mask": enc["assistant_masks"],
