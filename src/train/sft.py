@@ -82,8 +82,7 @@ def run_sft(model_cfg, train_cfg, resume_ckpt="", init_ckpt=""):
         step = ckpt["step"]
         assert ckpt["seed"] == train_cfg.seed
     else:
-        if init_ckpt:
-            load_ckpt(init_ckpt, train_cfg.device, model)
+        load_ckpt(init_ckpt, train_cfg.device, model)
         step = 0
     
     if train_cfg.compile:
