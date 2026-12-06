@@ -29,6 +29,8 @@ def iter_samples(input_dir, tokenizer):
                 return_assistant_tokens_mask=True,
                 add_generation_prompt=False,
             )
+            if not any(enc["assistant_masks"]):
+                continue
             enc["input_ids"] = [bos] + enc["input_ids"] + [eos]
             enc["assistant_masks"] = [True] + enc["assistant_masks"] + [True]
             yield {
