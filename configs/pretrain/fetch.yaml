@@ -4,19 +4,19 @@ datasets:
     pat: "*.jsonl.zst"
   - name: its5Q/wikireading
     pat: "*.jsonl.zst"
-    n_files: 1
+    n_files: 2
   - name: cointegrated/taiga_stripped_proza
     pat: "**/*.parquet"
-    n_files: 9
+    n_files: 15
   - name: HuggingFaceFW/finewiki
     pat: "data/ruwiki/*.parquet"
-    n_files: 1
+    n_files: 2
   - name: epfml/FineWeb2-HQ
     pat: "rus_Cyrl/*.parquet"
-    n_files: 7
+    n_files: 12
   - name: volosati/habr
     pat: "data/*.parquet"
-    n_files: 12
+    n_files: 20
   - name: KirillR/BearAtlas
     pat: "web_ru_edu_v1/*.parquet"
-    n_files: 4
+    n_files: 6
