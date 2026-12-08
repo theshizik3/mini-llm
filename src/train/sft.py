@@ -80,9 +80,10 @@ def run_sft(model_cfg, train_cfg, resume_ckpt="", init_ckpt=""):
 
     if resume_ckpt:
         ckpt = load_ckpt(resume_ckpt, train_cfg.device, model, optimizer, sched)
-        step = ckpt["step"]
         assert ckpt["seed"] == train_cfg.seed
+        step = ckpt["step"]
     else:
+        assert init_ckpt, "sft requires --init-ckpt"
         load_ckpt(init_ckpt, train_cfg.device, model)
         step = 0
     
