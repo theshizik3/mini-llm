@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 from torch.optim.lr_scheduler import LambdaLR
 from torch.utils.tensorboard import SummaryWriter
-from itertools import islice
 
 from src.model import LLM
 from src.train.common import (

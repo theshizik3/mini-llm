@@ -7,7 +7,6 @@ from datasets import load_from_disk
 from torch.utils.data import DataLoader
 from transformers import AutoTokenizer
 from torch.utils.tensorboard import SummaryWriter
-from itertools import islice
 
 from src.model import LLM
 from src.train.common import (
