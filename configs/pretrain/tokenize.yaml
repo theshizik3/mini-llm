@@ -1,4 +1,10 @@
+seed: 42
+val_ratio: 3e-4
+
 input_dir: ./data/clean/pretrain
-output_dir: ./data/bin/pretrain
+train_output_dir: ./data/bin/pretrain/train
+val_output_dir: ./data/bin/pretrain/val
+
 shard_size: 300MB
+
 tokenizer: ./artifacts/tokenizer

@@ -41,7 +41,8 @@ def run_pretrain(model_cfg, train_cfg, resume_ckpt=""):
     logs_dir = Path(train_cfg.logs_dir)
     logs_dir.mkdir(parents=True, exist_ok=True)
     
-    dataset_dir = Path(train_cfg.dataset_dir)
+    train_data_dir = Path(train_cfg.train_data_dir)
+    val_data_dir = Path(train_cfg.val_data_dir)
 
     model = LLM(
         vocab_size=model_cfg.vocab_size,
@@ -56,9 +57,9 @@ def run_pretrain(model_cfg, train_cfg, resume_ckpt=""):
     
     optimizer = torch.optim.AdamW(model.parameters(), lr=train_cfg.lr)
 
-    with open(dataset_dir / "stats.json" , 'r') as f:
-        ds_stats = json.load(f)
-    steps = (ds_stats["tokens"] - 1) // (train_cfg.batch_size * model_cfg.context) - train_cfg.val_batches
+    with open(train_data_dir / "stats.json" , 'r') as f:
+        train_ds_stats = json.load(f)
+    steps = (train_ds_stats["tokens"] - 1) // (train_cfg.batch_size * model_cfg.context)
     sched = LambdaLR(optimizer, make_lambdalr_fn(train_cfg.min_lr_rate, steps//100, steps))
 
     if resume_ckpt:
@@ -73,11 +74,11 @@ def run_pretrain(model_cfg, train_cfg, resume_ckpt=""):
     
     writer = SummaryWriter(log_dir=str(logs_dir))
 
-    urls = sorted(map(str, dataset_dir.rglob("*.tar")))
+    train_urls = sorted(map(str, train_data_dir.rglob("*.tar")))
     dataset = iter(
         wds.WebDataset(
-            urls=urls, 
-            shardshuffle=len(urls),
+            urls=train_urls, 
+            shardshuffle=len(train_urls),
             seed=train_cfg.seed
         )
         .shuffle(400_000, seed=train_cfg.seed)
@@ -90,8 +91,24 @@ def run_pretrain(model_cfg, train_cfg, resume_ckpt=""):
         )
     )
 
-    val_samples = [(x.to(train_cfg.device), y.to(train_cfg.device)) 
-                    for x, y in islice(dataset, train_cfg.val_batches)]
+    val_urls = sorted(map(str, val_data_dir.rglob("*.tar")))
+    val_samples = [
+        (x.to(train_cfg.device), 
+         y.to(train_cfg.device))
+        for x, y in (
+            wds.WebDataset(
+                urls=val_urls, 
+                shardshuffle=False
+            )
+            .decode()
+            .compose(
+                make_collate_fn(
+                    train_cfg.batch_size,
+                    model_cfg.context
+                )
+            )
+        )
+    ]
 
     for _ in range(step): next(dataset)
     

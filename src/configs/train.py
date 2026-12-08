@@ -10,7 +10,6 @@ class TrainConfig(BaseYAMLSettings):
     seed: int
     
     batch_size: int
-    val_batches: int
     
     lr: float
     min_lr_rate: float
@@ -22,7 +21,8 @@ class TrainConfig(BaseYAMLSettings):
     save_every: int = 10000
     
     logs_dir: str = "./logs"
-    dataset_dir: str
+    train_data_dir: str
+    val_data_dir: str
     checkpoints_dir: str = "./checkpoints"
     
     tokenizer: str | None = None

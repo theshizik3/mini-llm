@@ -57,7 +57,8 @@ def run_sft(model_cfg, train_cfg, resume_ckpt="", init_ckpt=""):
     logs_dir = Path(train_cfg.logs_dir)
     logs_dir.mkdir(parents=True, exist_ok=True)
     
-    dataset_dir = Path(train_cfg.dataset_dir)
+    train_data_dir = Path(train_cfg.train_data_dir)
+    val_data_dir = Path(train_cfg.val_data_dir)
     
     model = LLM(
         vocab_size=model_cfg.vocab_size,
@@ -72,9 +73,9 @@ def run_sft(model_cfg, train_cfg, resume_ckpt="", init_ckpt=""):
     
     optimizer = torch.optim.AdamW(model.parameters(), lr=train_cfg.lr)
 
-    with open(dataset_dir / "stats.json" , 'r') as f:
-        ds_stats = json.load(f)
-    steps = ds_stats["samples"] // train_cfg.batch_size - train_cfg.val_batches 
+    with open(train_data_dir / "stats.json" , 'r') as f:
+        train_ds_stats = json.load(f)
+    steps = train_ds_stats["samples"] // train_cfg.batch_size
     sched = LambdaLR(optimizer, make_lambdalr_fn(train_cfg.min_lr_rate, steps//100, steps))
 
     if resume_ckpt:
@@ -94,10 +95,10 @@ def run_sft(model_cfg, train_cfg, resume_ckpt="", init_ckpt=""):
     
     pad_id = tokenizer.pad_token_id
     
-    ds = load_from_disk(train_cfg.dataset_dir)
-    loader = iter(
+    train_ds = load_from_disk(train_data_dir)
+    train_loader = iter(
         DataLoader(
-            dataset=ds, 
+            dataset=train_ds, 
             batch_size=train_cfg.batch_size, 
             shuffle=True,
             num_workers=4, 
@@ -109,16 +110,30 @@ def run_sft(model_cfg, train_cfg, resume_ckpt="", init_ckpt=""):
         )
     )
 
-    val_samples = [(x.to(train_cfg.device), y.to(train_cfg.device)) 
-                   for x, y in islice(loader, train_cfg.val_batches)]
+    val_ds = load_from_disk(val_data_dir)
+    val_samples = [
+        (x.to(train_cfg.device), 
+         y.to(train_cfg.device))
+        for x, y in (
+            DataLoader(
+                dataset=val_ds,
+                batch_size=train_cfg.batch_size,
+                shuffle=False,
+                collate_fn=make_collate_fn(
+                    pad_id=pad_id,
+                    seq_len=model_cfg.context
+                ),
+            )
+        )
+    ]
     
-    for _ in range(step): next(loader)
+    for _ in range(step): next(train_loader)
 
     model.train()
     for _ in range(step, steps):
         sched.step()
 
-        train_loss = train_step(model, train_cfg.device, loader, optimizer)
+        train_loss = train_step(model, train_cfg.device, train_loader, optimizer)
         
         step += 1
         

@@ -1,4 +1,10 @@
+seed: 42
+val_ratio: 1e-2
+
 input_dir: ./data/clean/sft
-output_dir: ./data/bin/sft
+train_output_dir: ./data/bin/sft/train
+val_output_dir: ./data/bin/sft/val
+
 shard_size: 50MB
+
 tokenizer: ./artifacts/tokenizer

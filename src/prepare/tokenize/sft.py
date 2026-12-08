@@ -13,6 +13,16 @@ FEATURES = Features({
     "source": Value("string"),
 })
 
+def save_stats(path, ds):
+    stats = {"tokens": 0, "samples": 0, "supervised": 0}
+    for batch in ds.with_format("arrow").iter(batch_size=4096):
+        stats["samples"] += batch.num_rows
+        stats["tokens"] += pc.sum(pc.list_value_length(batch["input_ids"])).as_py()
+        stats["supervised"] += pc.sum(pc.list_flatten(batch["assistant_mask"])).as_py() or 0
+    
+    with open(Path(path) / "stats.json", 'w') as f:
+        json.dump(stats, f)
+
 def iter_samples(input_dir, tokenizer):
     rel = duckdb.sql("SELECT text, src FROM read_parquet(?)", params=[input_dir+"/**/*.parquet"])
     
@@ -39,9 +49,7 @@ def iter_samples(input_dir, tokenizer):
                 "source": src
             }
 
-def run_tokenize_sft(cfg):
-    output_path = Path(cfg.output_dir)
-    
+def run_tokenize_sft(cfg):    
     tokenizer = AutoTokenizer.from_pretrained(cfg.tokenizer)
     ds = Dataset.from_generator(
         generator=iter_samples, 
@@ -51,13 +59,11 @@ def run_tokenize_sft(cfg):
             "tokenizer": tokenizer
         }
     )
-    ds.save_to_disk(cfg.output_dir, max_shard_size=cfg.shard_size)
     
-    stats = {"tokens": 0, "samples": 0, "supervised": 0}
-    for batch in ds.with_format("arrow").iter(batch_size=4096):
-        stats["samples"] += batch.num_rows
-        stats["tokens"] += pc.sum(pc.list_value_length(batch["input_ids"])).as_py()
-        stats["supervised"] += pc.sum(pc.list_flatten(batch["assistant_mask"])).as_py() or 0
+    split_ds = ds.train_test_split(test_size=cfg.val_ratio, seed=cfg.seed)
     
-    with open(output_path / "stats.json", 'w') as f:
-        json.dump(stats, f)
+    split_ds["train"].save_to_disk(cfg.train_output_dir, max_shard_size=cfg.shard_size)
+    split_ds["test"].save_to_disk(cfg.val_output_dir, max_shard_size=cfg.shard_size)
+    
+    save_stats(cfg.train_output_dir, split_ds["train"])
+    save_stats(cfg.val_output_dir, split_ds["test"])

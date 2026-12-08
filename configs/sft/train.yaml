@@ -1,7 +1,6 @@
 seed: 42
 
 batch_size: 4
-val_batches: 16
 
 lr: 1e-5
 min_lr_rate: 0.1
@@ -13,7 +12,8 @@ val_every: 200
 save_every: 500
 
 logs_dir: ./artifacts/logs/sft
-dataset_dir: ./data/bin/sft
+train_data_dir: ./data/bin/sft/train
+val_data_dir: ./data/bin/sft/val
 checkpoints_dir: ./artifacts/checkpoints/sft
 
 tokenizer: ./artifacts/tokenizer
