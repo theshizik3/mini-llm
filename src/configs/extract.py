@@ -10,6 +10,8 @@ class ExtractConfig(BaseYAMLSettings):
         yaml_file_encoding="utf-8",
         extra="ignore"
     )
+    temp_dir_size: str = "20GB"
+    memory_limit: str = "8GB"
     input_dir: str
     output_dir: str
     datasets: List[ExtractDSConfig]

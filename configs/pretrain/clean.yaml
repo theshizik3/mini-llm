@@ -1,6 +1,9 @@
 input_dir: ./data/extracted/pretrain
 output_dir: ./data/clean/pretrain
 
+temp_dir_size: 100GB
+memory_limit: 32GB
+
 min_chars: 150
 min_words: 25
 min_entropy: 3.2

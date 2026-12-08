@@ -10,6 +10,9 @@ class CleanConfig(BaseYAMLSettings):
     input_dir: str
     output_dir: str
     
+    temp_dir_size: str = "20GB"
+    memory_limit: str = "8GB"
+    
     min_chars: int | None = None
     max_chars: int | None = None
     min_words: int | None = None

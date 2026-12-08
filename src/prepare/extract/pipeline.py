@@ -8,8 +8,8 @@ def run_extract(cfg):
     con = duckdb.connect(
         config={
             "temp_directory": "/tmp/duckdb_tmp",
-            "max_temp_directory_size": "20GB",
-            "memory_limit": "12GB",
+            "max_temp_directory_size": cfg.temp_dir_size,
+            "memory_limit": cfg.memory_limit,
             "preserve_insertion_order": False
         }
     )

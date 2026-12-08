@@ -1,3 +1,5 @@
+temp_dir_size: 100GB
+memory_limit: 32GB
 input_dir: ./data/raw/pretrain
 output_dir: ./data/extracted/pretrain
 datasets:
