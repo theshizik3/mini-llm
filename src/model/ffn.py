@@ -4,7 +4,7 @@ import torch.nn.functional as F
 
 
 class FFN(nn.Module):
-    def __init__(self, d_model, hidden=None):
+    def __init__(self, d_model, hidden):
         super().__init__()
 
         self.w1 = nn.Linear(d_model, hidden, bias=False)
