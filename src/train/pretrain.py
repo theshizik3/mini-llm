@@ -111,6 +111,7 @@ def run_pretrain(model_cfg, train_cfg, resume_ckpt=""):
             val_loss = validate(model, val_samples, train_cfg.device)
             model.train()
             writer.add_scalar("Loss/val", val_loss, step)
+            writer.add_scalar("PPL/val", math.exp(val_loss), step)
 
         if step % train_cfg.save_every == 0:
             save_ckpt(ckpts_path / f"step_{step}.pt", model, optimizer, sched, step, train_cfg.seed)
