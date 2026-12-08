@@ -5,7 +5,7 @@ from src.configs.base import BaseYAMLSettings
 class TrainConfig(BaseYAMLSettings):
     model_config = SettingsConfigDict(
         yaml_file_encoding="utf-8",
-        extra="ignore"
+        extra="forbid"
     )
     seed: int
     

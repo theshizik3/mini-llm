@@ -8,7 +8,7 @@ class TokenizerConfig(BaseYAMLSettings):
     model_config = SettingsConfigDict(
         yaml_file="configs/tokenizer.yaml",
         yaml_file_encoding="utf-8",
-        extra="ignore"
+        extra="forbid"
     )
     path: str = "./tokenizer"
     dataset_path: str

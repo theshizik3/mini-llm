@@ -8,7 +8,7 @@ from typing import List
 class ExtractConfig(BaseYAMLSettings):
     model_config = SettingsConfigDict(
         yaml_file_encoding="utf-8",
-        extra="ignore"
+        extra="forbid"
     )
     temp_dir_size: str = "20GB"
     memory_limit: str = "8GB"

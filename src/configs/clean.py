@@ -5,7 +5,7 @@ from src.configs.base import BaseYAMLSettings
 class CleanConfig(BaseYAMLSettings):
     model_config = SettingsConfigDict(
         yaml_file_encoding="utf-8",
-        extra="ignore"
+        extra="forbid"
     )
     input_dir: str
     output_dir: str

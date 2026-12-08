@@ -10,7 +10,7 @@ class FetchConfig(BaseYAMLSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         yaml_file_encoding="utf-8",
-        extra="ignore"
+        extra="forbid"
     )
     output_dir: str
     datasets: List[FetchDSConfig]
