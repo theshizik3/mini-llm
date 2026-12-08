@@ -15,3 +15,4 @@ class ModelConfig(BaseYAMLSettings):
     heads: int
     kv_heads: int
     layers: int
+    rope_base: float

@@ -5,3 +5,4 @@ context: 1024
 heads: 8
 kv_heads: 4
 layers: 16
+rope_base: 10_000

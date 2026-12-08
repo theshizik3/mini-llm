@@ -5,7 +5,7 @@ import torch.nn.functional as F
 
 
 class Attention(nn.Module):
-    def __init__(self, d_model, n_heads, n_kv_heads, max_len):
+    def __init__(self, d_model, n_heads, n_kv_heads, max_len, rope_base):
         super().__init__()
         self.n_heads = n_heads
         self.n_kv_heads = n_kv_heads
@@ -17,7 +17,7 @@ class Attention(nn.Module):
         self.wv = nn.Linear(d_model, n_kv_heads * self.head_dim, bias=False)
         self.out = nn.Linear(d_model, d_model, bias=False)
         
-        self.rope = RoPE(self.head_dim, max_len=max_len)
+        self.rope = RoPE(self.head_dim, max_len, rope_base)
 
     def forward(self, x):
         B, T, _ = x.shape

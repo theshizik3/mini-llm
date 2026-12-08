@@ -67,7 +67,8 @@ def run_sft(model_cfg, train_cfg, resume_ckpt="", init_ckpt=""):
         seq_len=model_cfg.context,
         n_heads=model_cfg.heads,
         n_kv_heads=model_cfg.kv_heads,
-        n_layers=model_cfg.layers
+        n_layers=model_cfg.layers,
+        rope_base=model_cfg.rope_base
     )
     model.to(train_cfg.device)
     

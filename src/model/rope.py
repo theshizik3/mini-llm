@@ -4,7 +4,7 @@ from torch import nn
 
 
 class RoPE(nn.Module):
-    def __init__(self, head_dim, max_len=32768, base=10000.0):
+    def __init__(self, head_dim, max_len, base):
         super().__init__()
         inv_freq = 1.0 / (base ** (torch.arange(0, head_dim, 2).float() / head_dim))
         pos = torch.arange(max_len).float()
