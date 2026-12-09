@@ -24,14 +24,3 @@ ADDITIONAL_SPECIAL_TOKENS = [
 ]
 
 SPECIAL_TOKENS = [UNK_TOKEN, PAD_TOKEN, BOS_TOKEN, EOS_TOKEN] + ADDITIONAL_SPECIAL_TOKENS
-
-CYRILLIC = [chr(c) for c in range(0x0410, 0x044F + 1)]
-CYRILLIC_EXTRA = list("ЁёІіЇїЄєҐґЪъЫыЬьЭэЮюЯя")
-LATIN = list("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-DIGITS = list("0123456789")
-PUNCT = list(" .,:;!?()[]{}<>\"'`~@#$%^&*+-=/_\\|")
-WHITESPACE = [" ", "\n", "\t"]
-
-ALPHABET = list(dict.fromkeys(
-    CYRILLIC + CYRILLIC_EXTRA + LATIN + DIGITS + PUNCT + WHITESPACE
-))
