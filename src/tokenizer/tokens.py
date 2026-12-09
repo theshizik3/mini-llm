@@ -1,4 +1,5 @@
 CHAT_TEMPLATE = (
+    "<|beginoftext|>"
     "{% for message in messages %}"
     "{% if message['role'] == 'system' %}"
     "<|im_start|>system\n{{ message['content'] }}<|im_end|>\n"
