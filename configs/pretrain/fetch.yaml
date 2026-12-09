@@ -2,21 +2,28 @@ output_dir: ./data/raw/pretrain
 datasets:
   - name: IlyaGusev/ru_news
     pat: "*.jsonl.zst"
+    revision: d85158a
   - name: its5Q/wikireading
     pat: "*.jsonl.zst"
+    revision: 57c31af
     n_files: 2
   - name: cointegrated/taiga_stripped_proza
     pat: "**/*.parquet"
+    revision: d8fca3c
     n_files: 15
   - name: HuggingFaceFW/finewiki
     pat: "data/ruwiki/*.parquet"
+    revision: 8bd13e7
     n_files: 2
   - name: epfml/FineWeb2-HQ
     pat: "rus_Cyrl/*.parquet"
+    revision: c0c06e9
     n_files: 12
   - name: volosati/habr
     pat: "data/*.parquet"
+    revision: 61d8bf5
     n_files: 20
   - name: KirillR/BearAtlas
     pat: "web_ru_edu_v1/*.parquet"
+    revision: 524e015
     n_files: 6
