@@ -1,5 +1,5 @@
 [project]
-name = "mini-llm"
+name = "quartz"
 version = "0.1.0"
 description = "A small LLM written from scratch in PyTorch"
 authors = [
