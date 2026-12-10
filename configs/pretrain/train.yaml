@@ -9,7 +9,7 @@ device: cuda
 compile: true
 
 val_every: 1_000
-save_every: 10_000
+save_every: 20_000
 
 logs_dir: ./artifacts/logs/pretrain
 train_data_dir: ./data/bin/pretrain/train
