@@ -15,7 +15,7 @@ def train_step(model, device, it, optimizer):
     loss = F.cross_entropy(logits.float().view(-1, logits.size(-1)), y.view(-1), ignore_index=-100)
     loss.backward()
     
-    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
     optimizer.step()
     
-    return loss.item()
+    return loss.item(), grad_norm

@@ -1,5 +1,6 @@
 import torch
 import json
+import math
 
 from torch.optim.lr_scheduler import LambdaLR
 from pathlib import Path
@@ -134,17 +135,20 @@ def run_sft(model_cfg, train_cfg, resume_ckpt="", init_ckpt=""):
     for _ in range(step, steps):
         sched.step()
 
-        train_loss = train_step(model, train_cfg.device, train_loader, optimizer)
+        train_loss, grad_norm = train_step(model, train_cfg.device, train_loader, optimizer)
         
         step += 1
         
         writer.add_scalar("Loss/train", train_loss, step)
+        writer.add_scalar("PPL/train", math.exp(train_loss), step)
         writer.add_scalar("Metrics/lr", sched.get_last_lr()[0], step)
+        writer.add_scalar("Metrics/grad_norm", grad_norm, step)
         
         if step % train_cfg.val_every == 0:
             val_loss = validate(model, val_samples, train_cfg.device)
             model.train()
             writer.add_scalar("Loss/val", val_loss, step)
+            writer.add_scalar("PPL/val", math.exp(val_loss), step)
 
         if step % train_cfg.save_every == 0:
             save_ckpt(ckpts_path / f"step_{step}.pt", model, optimizer, sched, step, train_cfg.seed)

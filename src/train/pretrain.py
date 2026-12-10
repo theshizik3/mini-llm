@@ -116,13 +116,14 @@ def run_pretrain(model_cfg, train_cfg, resume_ckpt=""):
     for _ in range(step, steps):
         sched.step()
 
-        train_loss = train_step(model, train_cfg.device, dataset, optimizer)
+        train_loss, grad_norm = train_step(model, train_cfg.device, dataset, optimizer)
 
         step += 1
 
         writer.add_scalar("Loss/train", train_loss, step)
         writer.add_scalar("PPL/train", math.exp(train_loss), step)
         writer.add_scalar("Metrics/lr", sched.get_last_lr()[0], step)
+        writer.add_scalar("Metrics/grad_norm", grad_norm, step)
         
         if step % train_cfg.val_every == 0:
             val_loss = validate(model, val_samples, train_cfg.device)
