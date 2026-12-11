@@ -44,6 +44,7 @@ clean = "scripts.clean:main"
 tokenize = "scripts.tokenize:main"
 train_tokenizer = "scripts.train_tokenizer:main"
 train = "scripts.train:main"
+generate = "scripts.generate:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
